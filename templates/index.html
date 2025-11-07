@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <title>イントロドン 早押し対戦（1P / 2P）</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+  /* ============================================
+     🎵 イントロドン 対戦モード — 改善版スタイル
+     ============================================ */
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #000;
+    font-family: "Segoe UI", "Hiragino Sans", "Meiryo", sans-serif;
+    color: #fff;
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+
+  /* === 基本構成 === */
+  .wrap {
+    width: 100%;
+    max-width: 1200px;
+    text-align: center;
+    position: relative;
+    padding-top: 40vh; /* 画面の高さの5%分の余白を上に追加 */
+
+  }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between; /* 上下に配置して間隔を空ける */
+  padding: 100px;
+}
+
+  h1 {
+    font-size: 1em;
+    margin-bottom: 20px;
+    margin-top: -40px;
+    text-shadow: 0 0 8px #00f6ff;
+  }
+
+  /* =========================================
+     🎬 スタート画面
+     ========================================= */
+  #start-screen {
+    position: relative;
+    width: 100%;
+    height: 110vh;
+    overflow: hidden;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #start-video, #start-image {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: opacity 1.5s ease;
+    border-radius: 14px;
+  }
+
+  #start-video { opacity: 0; }
+  #start-image { opacity: 0; }
+
+  #start-overlay {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    background: rgba(0,0,0,0.6);
+    border-radius: 12px;
+    padding: 30px 20px;
+    backdrop-filter: blur(5px);
+    max-width: 90%;
+    color: #67b107;
+  }
+
+  #start-overlay .title {
+    font-size: 1em;
+    margin-bottom: 0.4em;
+    text-shadow: 0 0 10px #ff9;
+    margin-top: -100px;
+  }
+
+  #start-overlay .subtitle {
+    font-size: 0.3em;
+    margin-bottom: 1em;
+    opacity: 0.9;
+  }
+
+  #start-btn {
+    background: linear-gradient(135deg, #ff4d4d, #ff9f00);
+    border: none;
+    color: #fff;
+    padding: 15px 100px;
+    border-radius: 40px;
+    font-size: 1.8em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #start-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 0 12px rgba(255, 255, 255, 0.6);
+  }
+
+  #start-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+
+  .start-hint {
+    font-size: 0.9em;
+    margin-top: 10px;
+    opacity: 0.8;
+  }
+
+  /* =========================================
+     🎮 クイズ画面
+     ========================================= */
+  #quiz-screen {
+    background: rgba(0,0,0,0.6);
+    padding: 30px;
+    border-radius: 12px;
+    display: none;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1em;
+    margin-bottom: 15px;
+    margin-left: 60px;
+    flex-wrap: wrap;
+  }
+
+  #q-title {
+  font-size: 2.2em; /* ← ★大きくする */
+  font-weight: 900;
+  color: #ffd700;
+  text-shadow: 0 0 10px rgba(255,215,0,0.8); /* ★光るように */
+  margin-bottom: 10px;
+  }
+
+  #scoreboard {
+    font-size: 2em;
+  }
+
+  /* 早押しボタン */
+  .buzz-row {
+    display: flex;
+    justify-content: center;
+    gap: 100px;
+    margin-top: 5px;
+    flex-wrap: wrap;
+    height: 20px;
+  }
+
+  .buzz-btn {
+    width: 200px;
+    height: 200px;
+    border-radius: 50%;
+    font-size: 3em;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s ease;
+    border: none;
+  }
+
+  .buzz-btn.p1 { background: radial-gradient(circle, #007bff, #0044aa); }
+  .buzz-btn.p2 { background: radial-gradient(circle, #ff3366, #aa0033); }
+
+  .buzz-btn:hover { transform: scale(1.08); }
+
+  /* === 4択 === */
+ .choices {
+  display: grid;
+  grid-template-areas:
+    ". c1 ."
+    "c0 . c2"
+    ". c3 .";
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 50px; /* ← ★間隔を広げる */
+  margin: 20px auto 170px auto; /* ← ★上下にも余白を増やす */
+  width: 100%;
+  max-width: 760px;
+  justify-items: center;
+}
+
+  .choice-btn {
+    font-size: 0.5em;
+    padding: 10px 15px; /* ← タップ範囲拡大 */
+    border-radius: 18px;
+    cursor: pointer;
+    border: 2px solid rgba(238, 91, 33, 0.2);
+    background: rgba(241, 111, 111, 0.1);
+    color: #fff;
+    transition: background 0.2s, transform 0.1s;
+  }
+
+  .question-count {
+    width: 100px;
+    height: 30px;
+  }
+
+  .choice-btn:hover {
+    background: rgba(255,255,255,0.25);
+    transform: scale(1.03);
+  }
+
+  /* === 💨 カウントダウンアニメーション === */
+@keyframes countdownPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  30% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+.countdown-number {
+  animation: countdownPop 1s ease forwards;
+}
+
+
+
+  /* === オーバーレイ表示（正解／不正解／カウントダウン）=== */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .overlay-box {
+    text-align: center;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: all 0.4s ease;
+    padding: 10px 20px;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.75);
+    margin-top: 200px;
+  }
+
+  .overlay-box.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .overlay-box.overlay-warn { border: 3px solid #ffd700; }
+  .overlay-box.overlay-correct { border: 3px solid #00ff88; background: rgba(0,80,40,0.8); }
+  .overlay-box.overlay-wrong { border: 3px solid #ff4444; background: rgba(80,0,0,0.8); }
+
+  #overlay-big {
+    font-size: 1em;
+    font-weight: bold;
+  }
+
+  #overlay-small {
+    font-size: 0.8em;
+    opacity: 0.9;
+  }
+
+  /* === 結果画面 === */
+  #result-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    text-align: center;
+    z-index: 400;
+  }
+
+  /* 修正版：より大きく中央に */
+#result-content {
+  padding: 60px 100px; /* ← ★広く */
+  max-width: 90%;
+  background: rgba(20,20,20,0.9);
+  border-radius: 30px;
+}
+
+  #final-winner {
+    font-size: 3.5em;
+    font-weight: bold;
+    color: #ffd700;
+    text-shadow: 0 0 10px #fff;
+    margin-bottom: 20px;
+  }
+
+  #final-scores {
+    font-size: 1.4em;
+    margin-bottom: 25px;
+  }
+
+  /* 修正版：より目立つ丸ボタン風 */
+.big-btn {
+  font-size: 1.6em; /* ← ★文字大きく */
+  padding: 20px 60px; /* ← ★押しやすく */
+  border-radius: 50px;
+  background: linear-gradient(135deg, #00e676, #b2ff59);
+  box-shadow: 0 0 15px rgba(0,255,150,0.4);
+}
+
+  .big-btn:hover { transform: scale(1.08); }
+
+  /* === 花火キャンバス === */
+  #fireworks-canvas {
+    position: fixed;
+    inset: 0;
+    z-index: 350;
+    pointer-events: none;
+  }
+
+  
+  /* === スマホ対応（画面幅600px以下）=== */
+@media (max-width: 600px) {
+  h1 {
+    font-size: 1.5em;
+  }
+
+  #start-overlay .title {
+    font-size: 1.8em;
+  }
+
+  #start-overlay .subtitle {
+    font-size: 1em;
+  }
+
+  #start-btn {
+    font-size: 2em;
+    padding: 10px 14px;
+  }
+
+  .buzz-btn {
+    width: 10px;
+    height: 10px;
+    font-size: 1em;
+  }
+
+  .choice-btn {
+    font-size: 1.2em;
+    padding: 16px;
+  }
+
+  #q-title {
+    font-size: 1.8em;
+  }
+
+  .choices {
+    gap: 25px;
+    margin: 20px auto 80px auto;
+  }
+
+  #final-winner {
+    font-size: 2em;
+  }
+
+  #final-scores {
+    font-size: 1.1em;
+  }
+
+  #overlay-big {
+    font-size: 2.4em;
+  }
+
+  .big-btn {
+    font-size: 1.3em;
+    padding: 16px 36px;
+  }
+}
+
+/* === 🎆 花火アニメーション === */
+#fireworks-canvas {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 500; /* オーバーレイより上 */
+}
+
+
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+
+      <h1>🎵 イントロドン 早押し対戦（1P / 2P）</h1>
+
+      <!-- ===== スタート画面（大きく派手に） ===== -->
+      <div id="start-screen">
+        <!-- ランダム背景 : video と img を重ねておき、JSでどちらかを表示 -->
+        <video id="start-video" preload="auto" loop muted></video>
+        <img id="start-image" alt="start background" />
+        <div id="start-overlay">
+          <div class="title">イントロドン 対戦スタート！</div>
+          <div class="subtitle">OneDrive/iTunes にある M4A を使って対戦します</div>
+　　　　   <div id="song-status" style="margin-bottom:12px;">
+            曲が見つかりません。OneDrive/iTunes Media/Music に M4A を配置してください。</div>
+          <div style="display:flex; gap:12px; align-items:center; justify-content:center; margin-bottom:14px;">
+            <label for="question-count" style="font-weight:800;">出題数：</label>
+            <select class="question-count" id="question-count">
+                <!-- 1〜30までの選択肢を生成 -->
+                <!-- selected属性は5に設定 -->
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+                <option value="4">4</option>
+                <option value="5" selected>5</option>
+                <option value="6">6</option>
+                <option value="7">7</option>
+                <option value="8">8</option>
+                <option value="9">9</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
+                <option value="13">13</option>
+                <option value="14">14</option>
+                <option value="15">15</option>
+                <option value="16">16</option>
+                <option value="17">17</option>
+                <option value="18">18</option>
+                <option value="19">19</option>
+                <option value="20">20</option>
+                <option value="21">21</option>
+                <option value="22">22</option>
+                <option value="23">23</option>
+                <option value="24">24</option>
+                <option value="25">25</option>
+                <option value="26">26</option>
+                <option value="27">27</option>
+                <option value="28">28</option>
+                <option value="29">29</option>
+                <option value="30">30</option>
+             </select>
+          </div>
+
+          <button id="start-btn">スタート</button>
+          <div class="start-hint">スペースキーでもスタートできます</div>
+<!-- 　　　　　　 / 背景は static/start_images と static/start_videos からランダム表示 -->
+          <div style="margin-top:18px; font-size:14px; opacity:0.9;">
+            <div>早押し：1P → s ／ 2P → 5</div>
+            <div>回答キー：1P → a/w/d/z ／ 2P → 4/8/6/2</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ===== クイズ画面（既存のID/構成を保持） ===== -->
+      <div id="quiz-screen" style="display:none;">
+        <div class="meta-row">
+          <div>
+            <div id="q-title">第1問（全50問中）</div>
+            <div id="song-title" style="font-size:16px; opacity:0.9;">（問題中は曲名非表示）</div>
+          </div>
+          <div id="scoreboard">1P: <span id="score-p1">0</span>点 ／ 2P: <span id="score-p2">0</span>点</div>
+        </div>
+
+        <div id="answering-player"></div>
+
+        <audio id="song-audio" preload="auto"></audio>
+
+        <!-- 中央：大きな早押しボタン（中央寄せ） -->
+        <div class="buzz-row" style="justify-content:center; align-items:center;">
+          <button class="buzz-btn p1" id="buzz-p1">1P</button>
+          <button class="buzz-btn p2" id="buzz-p2">2P</button>
+        </div>
+
+        <!-- 大オーバーレイ（回答カウント／正誤表示） -->
+        <div class="overlay" aria-hidden="true">
+          <div id="overlay-box" class="overlay-box overlay-warn" role="status" aria-live="polite">
+            <div class="big" id="overlay-big">5</div>
+            <div class="small" id="overlay-small">回答までの残り</div>
+          </div>
+        </div>
+
+        <!-- 4択（ひし形）：元の grid 配置を踏襲 -->
+        <div class="choices" id="choices"></div>
+
+        <button id="next-btn" style="display:none;">次へ ▶</button>
+      </div>
+
+      <!-- ===== 結果画面（前の画面を完全に隠す） ===== -->
+      <div id="result-screen" style="display:none;">
+        <div id="result-content">
+          <div id="final-winner">🏆 1P の勝利！</div>
+          <div id="final-scores">最終スコア： 1P 0点 ／ 2P 0点</div>
+          <div style="margin-top:18px;">
+            <button id="retry-btn" class="big-btn">もう一度プレイ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 花火用キャンバス（フルスクリーン） -->
+      <canvas id="fireworks-canvas"></canvas>
+
+      <!-- 効果音（既存と同じパス） -->
+      <audio id="se-ou" src="/static/effects/オウ.mp3"></audio>
+      <audio id="se-bon" src="/static/effects/ボン.mp3"></audio>
+      <audio id="se-countdown" src="/static/effects/countdown.mp3"></audio>
+      <audio id="se-correct" src="/static/effects/correct.mp3"></audio>
+      <audio id="se-wrong" src="/static/effects/wrong.mp3"></audio>
+      <audio id="se-win" src="/static/effects/win.mp3"></audio>
+
+      <!-- スタートBGM（静かにロードしておく） -->
+      <audio id="start-bgm" src="/static/audio/start_bgm.mp3" loop></audio>
+
+    </div>
+  </div>
+
+  <!-- ===============================
+       JavaScript（元の関数名/変数/ロジックは維持）
+       - 見た目改善と演出を追加
+       =============================== -->
+  <script>
+  // === Flask から渡される quiz データ（変更しない） ===
+  const QUIZ = {{ quiz | tojson }};
+
+  // 既存の DOM 参照（ID・変数名はオリジナルに合わせる）
+  const startScreen = document.getElementById('start-screen');
+  const startVideo = document.getElementById('start-video');
+  const startImage = document.getElementById('start-image');
+  const startBtn = document.getElementById('start-btn');
+  const startBgm = document.getElementById('start-bgm');
+
+  const quizScreen = document.getElementById('quiz-screen');
+  const resultScreen = document.getElementById('result-screen');
+
+  const qCountSelect = document.getElementById('question-count');
+  const qTitle = document.getElementById('q-title');
+  const songTitle = document.getElementById('song-title');
+  const songAudio = document.getElementById('song-audio');
+  const countdownEl = document.getElementById('overlay-big'); // 大表示部分を再利用
+  const countdownSub = document.getElementById('overlay-small');
+  const overlayBox = document.getElementById('overlay-box');
+
+  const choicesEl = document.getElementById('choices');
+  const nextBtn = document.getElementById('next-btn');
+
+  const scoreP1El = document.getElementById('score-p1');
+  const scoreP2El = document.getElementById('score-p2');
+
+  const answeringPlayerEl = document.getElementById('answering-player');
+
+  const finalWinner = document.getElementById('final-winner');
+  const finalScores = document.getElementById('final-scores');
+  const retryBtn = document.getElementById('retry-btn');
+
+  const buzzP1 = document.getElementById('buzz-p1');
+  const buzzP2 = document.getElementById('buzz-p2');
+
+  const seOu = document.getElementById('se-ou');
+  const seBon = document.getElementById('se-bon');
+  const seCountdown = document.getElementById('se-countdown');
+  const seCorrect = document.getElementById('se-correct');
+  const seWrong = document.getElementById('se-wrong');
+  const seWin = document.getElementById('se-win');
+
+  // fireworks canvas
+  const fwCanvas = document.getElementById('fireworks-canvas');
+  const fwCtx = fwCanvas.getContext('2d');
+  let fwParticles = [];
+
+  // === ゲーム状態（名前/構造は変えない） ===
+  let questions = [];
+  let currentIndex = 0;
+  let maxQuestions = 5;
+  let scores = { p1: 0, p2: 0 };
+  let buzzerOwner = null;
+  let secondChance = false;
+  let answerLocked = false;
+  let answerTimer = null;
+  let chorusTimer = null;
+
+  // === スタート画面：ランダム背景（static/start_images, static/start_videos）を使う ===
+  // サーバで static を使っている想定。ここでは client 側で存在チェックをしないため、
+  // ファイルは /static/start_images/*.jpg, /static/start_videos/*.mp4 に置いてください。
+  const START_IMAGES = [
+    "/static/start_images/bg1.jpg",
+    "/static/start_images/bg2.jpg",
+    "/static/start_images/bg3.jpg"
+  ];
+  const START_VIDEOS = [
+    "/static/start_videos/bg1.mp4",
+    "/static/start_videos/bg2.mp4"
+  ];
+
+  function chooseStartBackground(){
+    // 画像と動画を混ぜてランダム選択
+    const pool = [...START_IMAGES, ...START_VIDEOS];
+    if (pool.length === 0) return;
+    const pick = pool[Math.floor(Math.random()*pool.length)];
+    if (pick.endsWith(".mp4")){
+      startVideo.src = pick;
+      startVideo.style.opacity = 1;
+      startImage.style.opacity = 0;
+      startVideo.play().catch(()=>{ /* 自動再生ブロックは無視 */ });
+    } else {
+      startImage.src = pick;
+      startImage.style.opacity = 1;
+      startVideo.style.opacity = 0;
+    }
+  }
+  chooseStartBackground();
+
+  // スタート BGM はスタート時に再生（ブラウザの自動再生制限によりユーザー操作で再生）
+  startBtn.addEventListener('click', () => {
+    // startBgm 再生を試みる（ユーザーがクリックしているので再生されるはず）
+    try { startBgm.currentTime = 0; startBgm.play().catch(()=>{}); } catch(e){}
+    // 元の start 処理につなげる（下の startBtn イベントと同様の処理）
+    startGameHandler();
+  });
+
+  // Space キーでもスタート
+  document.addEventListener('keydown', (ev) => {
+    if (ev.code === 'Space' && startScreen.style.display !== 'none') {
+      ev.preventDefault();
+      try { startBgm.currentTime = 0; startBgm.play().catch(()=>{}); } catch(e){}
+      startGameHandler();
+    }
+  });
+
+  // === イベント（既存と同じ関数名/処理を保持） ===
+  buzzP1.addEventListener('click', () => handleBuzz(1));
+  buzzP2.addEventListener('click', () => handleBuzz(2));
+
+  // 既存 start ボタンロジックはここに集約（元の startBtn.addEventListener と同様の挙動）
+  function startGameHandler(){
+    // 最大問題数を選択して QUIZ をシャッフル・切り出し
+    maxQuestions = parseInt(qCountSelect.value, 10);
+    questions = shuffle([...QUIZ]).slice(0, maxQuestions);
+    currentIndex = 0;
+    scores = { p1: 0, p2: 0 };
+    updateScoreUI();
+
+    // 表示切替：スタート画面非表示、クイズ画面表示
+    startScreen.style.display = 'none';
+    // ensure overlay hidden
+    hideOverlay();
+    resultScreen.style.display = 'none';
+    quizScreen.style.display = 'block';
+
+    // 初回問題開始
+    startQuestion();
+  }
+
+  // カウントダウン表示部分を変更
+  function showCountdown(number) {
+  const overlay = document.querySelector(".overlay-box");
+  const big = document.getElementById("overlay-big");
+  const small = document.getElementById("overlay-small");
+
+  overlay.className = "overlay-box overlay-warn show";
+  big.textContent = number;
+  big.classList.add("countdown-number");
+  small.textContent = "";
+
+  // 次の数字を出す前にリセット
+  setTimeout(() => big.classList.remove("countdown-number"), 1000);
+}
+
+
+
+  // === 効果音参照（既存） ===
+  // seOu, seBon, seCountdown, seCorrect, seWrong, seWin 参照済み
+
+  // === ユーティリティ（既存と全く同じ） ===
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  function updateScoreUI() {
+    scoreP1El.textContent = scores.p1;
+    scoreP2El.textContent = scores.p2;
+  }
+
+  function clearAllTimers() {
+    if (answerTimer) { clearInterval(answerTimer); answerTimer = null; }
+    if (chorusTimer) { clearTimeout(chorusTimer); chorusTimer = null; }
+    seCountdown.pause(); seCountdown.currentTime = 0;
+    hideOverlay();
+  }
+
+  // === 問題開始（元の startQuestion のロジックを保持、視覚強化はここで） ===
+  function startQuestion() {
+    clearAllTimers();
+    buzzerOwner = null;
+    secondChance = false;
+    answerLocked = false;
+    choicesEl.innerHTML = '';
+    nextBtn.style.display = 'none';
+    answeringPlayerEl.textContent = '';
+    // show big countdown overlay set to hidden initially
+    overlayBox.className = 'overlay-box overlay-warn';
+
+    // show buzz buttons (centered)
+    buzzP1.style.display = 'inline-block';
+    buzzP2.style.display = 'inline-block';
+    choicesEl.style.display = 'grid';
+
+    const q = questions[currentIndex];
+    // 現在の問題番号を「第X問（全Y問中）」で表示します。
+    // maxQuestions は startGameHandler() で選択肢から設定している変数なのでそのまま使えます。
+    qTitle.textContent = `第${currentIndex + 1}問（全${maxQuestions}問中）`;
+
+    songTitle.textContent = '';
+
+    // set audio src via Flask play_audio route — keep original behaviour
+    songAudio.src = `/play_audio/${q.audio}`;
+    songAudio.currentTime = 0;
+    songAudio.play().catch(() => { /* ブラウザによる自動再生ブロックは許容 */ });
+
+    buzzP1.disabled = false;
+    buzzP2.disabled = false;
+
+    // show small hint overlay briefly
+    showOverlay('準備中', '早押しで回答権を取ってください', 'warn', 900);
+  }
+
+  // === 早押し（元ロジックを維持） ===
+  function handleBuzz(player) {
+    if (buzzerOwner) return;
+    buzzerOwner = player;
+    secondChance = false;
+    songAudio.pause();
+
+    if (player === 1) { seOu.currentTime = 0; seOu.play(); }
+    else { seBon.currentTime = 0; seBon.play(); }
+
+    answeringPlayerEl.textContent = `${player}P 回答中`;
+    buzzP1.style.display = 'none';
+    buzzP2.style.display = 'none';
+    choicesEl.style.display = 'grid';
+    showChoices();
+    startAnswerCountdown();
+  }
+
+  // === 選択肢表示（元の showChoices を踏襲。DOM 生成は同様） ===
+  function showChoices(){
+    const q = questions[currentIndex];
+    choicesEl.innerHTML = '';
+    const gridAreas = ['c0','c1','c2','c3'];
+
+    q.choices.forEach((c, idx) => {
+      const btn = document.createElement('button');
+      btn.className = `choice-btn c${idx}`;
+      btn.style.gridArea = gridAreas[idx];
+      btn.textContent = c;
+      btn.disabled = false;
+      btn.addEventListener('click', () => {
+        if(answerLocked) return;
+        answerLocked = true;
+        evaluateAnswer(idx);
+      });
+      choicesEl.appendChild(btn);
+    });
+  }
+
+  // === 回答カウントダウン（大表示） ===
+  function startAnswerCountdown() {
+    let remaining = 5;
+    // show overlay big countdown
+    showOverlay(`${remaining}`, '回答までの残り', 'warn');
+    seCountdown.currentTime = 0;
+    seCountdown.play();
+    answerTimer = setInterval(() => {
+      remaining--;
+      if (remaining > 0) {
+        showOverlay(`${remaining}`, '回答までの残り', 'warn');
+      } else {
+        clearInterval(answerTimer);
+        answerTimer = null;
+        showOverlay(`0`, '時間切れ', 'wrong', 900);
+        if (!answerLocked) {
+          answerLocked = true;
+          evaluateAnswer(null);
+        }
+      }
+    }, 1000);
+  }
+
+  // === 回答判定（元ロジックを保持） ===
+  function evaluateAnswer(selectedIdx) {
+    seCountdown.pause(); seCountdown.currentTime = 0;
+    if (answerTimer) { clearInterval(answerTimer); answerTimer = null; }
+
+    const q = questions[currentIndex];
+    const correct = (selectedIdx !== null && selectedIdx === q.answer);
+
+    if (correct) {
+      seCorrect.currentTime = 0; seCorrect.play();
+      if (buzzerOwner === 1) scores.p1++;
+      else if (buzzerOwner === 2) scores.p2++;
+      updateScoreUI();
+      // 大きな正解オーバーレイ表示（曲名も表示）
+      showOverlay('✅ 正解！', `正解：${q.title}`, 'correct', 1800);
+      answeringPlayerEl.textContent = '';
+      showChorus(q, true);
+      triggerFireworks();
+
+      // 花火（フルスクリーン）を派手に出す
+      launchFullScreenFireworks();
+    } else {
+      seWrong.currentTime = 0; seWrong.play();
+      if (!secondChance) {
+        showOverlay(`❌ ${buzzerOwner}P の回答は不正解…`, '相手に回答権が移ります', 'wrong', 1200);
+        answeringPlayerEl.textContent = '';
+        setTimeout(() => {
+          buzzerOwner = buzzerOwner === 1 ? 2 : 1;
+          secondChance = true;
+          showOverlay(`👉 ${buzzerOwner}P に回答権`, '回答してください', 'warn', 1400);
+          answeringPlayerEl.textContent = `${buzzerOwner}P 回答中`;
+          answerLocked = false;
+          startAnswerCountdown();
+        }, 1000);
+      } else {
+        showOverlay(`❌ 不正解…`, `正解は「${q.title}」`, 'wrong', 1800);
+        answeringPlayerEl.textContent = '';
+        showChorus(q, true);
+      }
+    }
+  }
+
+  // === コーラス表示（既存） ===
+  function showChorus(q, showTitle) {
+    const chorus = q.chorusStart || 55;
+    songAudio.currentTime = chorus;
+    songAudio.play().catch(()=>{});
+    nextBtn.textContent = (currentIndex >= questions.length - 1) ? '結果は ▶' : '次へ ▶';
+    nextBtn.style.display = 'inline-block';
+    nextBtn.onclick = () => {
+      songAudio.pause();
+      proceedAfterChorus();
+    };
+    songTitle.textContent = showTitle ? q.title : '';
+    chorusTimer = setTimeout(() => {
+      songAudio.pause();
+      proceedAfterChorus();
+    }, 5000);
+  }
+
+  // === 次へ or 結果へ（既存） ===
+  function proceedAfterChorus() {
+    nextBtn.style.display = 'none';
+    countdownEl.textContent = '';
+    songTitle.textContent = '';
+    answeringPlayerEl.textContent = '';
+    if (currentIndex >= questions.length - 1) {
+      showResult();
+    } else {
+      currentIndex++;
+      buzzerOwner = null;
+      secondChance = false;
+      answerLocked = false;
+      clearAllTimers();
+      startQuestion();
+    }
+  }
+
+
+  // === 結果表示（前の画面を完全隠す） ===
+  function showResult() {
+    clearAllTimers();
+    // hide quiz screen entirely and show result overlay
+    quizScreen.style.display = 'none';
+    resultScreen.style.display = 'flex';
+    if (scores.p1 > scores.p2) finalWinner.textContent = '🏆 1P の勝利！';
+    else if (scores.p2 > scores.p1) finalWinner.textContent = '🏆 2P の勝利！';
+    else finalWinner.textContent = '🤝 引き分け！';
+    finalScores.textContent = `最終スコア： 1P ${scores.p1}点 ／ 2P ${scores.p2}点`;
+
+    // play win sound & big fireworks
+    seWin.currentTime = 0; seWin.play();
+    launchFullScreenFireworks(true);
+  }
+
+  // === リトライ（スタート画面へ戻る） ===
+  retryBtn.addEventListener('click', () => {
+    // stop any sounds, reset
+    try { songAudio.pause(); songAudio.currentTime = 0; } catch(e){}
+    resultScreen.style.display = 'none';
+    // show start screen again
+    startScreen.style.display = 'flex';
+    // re-choose background
+    chooseStartBackground();
+  });
+
+  // === キーボード操作（既存のキー割当を維持） ===
+  document.addEventListener('keydown', (ev) => {
+    const key = ev.key;
+    const tag = document.activeElement.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+    if (ev.code === 'Space') {
+      ev.preventDefault();
+      // start / next / retry の挙動を模倣（元仕様）
+      if (startScreen.style.display !== 'none') startGameHandler();
+      else if (quizScreen.style.display !== 'none' && nextBtn.style.display !== 'none') nextBtn.click();
+      else if (resultScreen.style.display !== 'none') retryBtn.click();
+    }
+
+    if (key === 's' || key === 'S') handleBuzz(1);
+    if (key === '5') handleBuzz(2);
+
+    if (buzzerOwner === 1) {
+      const map1 = { 'a':0,'A':0,'w':1,'W':1,'d':2,'D':2,'z':3,'Z':3 };
+      if (map1.hasOwnProperty(key) && !answerLocked) {
+        answerLocked = true;
+        evaluateAnswer(map1[key]);
+      }
+    } else if (buzzerOwner === 2) {
+      const map2 = { '4':0,'8':1,'6':2,'2':3 };
+      if (map2.hasOwnProperty(key) && !answerLocked) {
+        answerLocked = true;
+        evaluateAnswer(map2[key]);
+      }
+    }
+  });
+
+  // === クイズデータが空の場合はスタート無効（元仕様） ===
+  if (!Array.isArray(QUIZ) || QUIZ.length === 0) {
+    document.getElementById('song-status').textContent =
+      '曲が見つかりません。OneDrive/iTunes Media/Music に M4A を配置してください。';
+    document.getElementById('start-btn').disabled = true;
+    document.getElementById('start-btn').style.opacity = '0.6';
+  } else {
+    document.getElementById('song-status').textContent =
+      `🎵 ${QUIZ.length} 曲が読み込まれました。準備完了！`;
+  }
+
+  // === オーバーレイ制御ユーティリティ（大表示の操作） ===
+  function showOverlay(bigText, smallText='', type='warn', autoHideMs=0){
+    overlayBox.classList.remove('overlay-correct','overlay-wrong','overlay-warn','show');
+    overlayBox.classList.add('overlay-warn'); // default
+    if (type === 'correct') overlayBox.classList.add('overlay-correct');
+    else if (type === 'wrong') overlayBox.classList.add('overlay-wrong');
+    else overlayBox.classList.add('overlay-warn');
+
+    document.getElementById('overlay-big').textContent = bigText;
+    document.getElementById('overlay-small').textContent = smallText;
+    overlayBox.classList.add('show');
+
+    if (autoHideMs && autoHideMs > 0){
+      setTimeout(()=>{ hideOverlay(); }, autoHideMs);
+    }
+  }
+  function hideOverlay(){ overlayBox.classList.remove('show'); }
+
+  // 🎆 花火アニメーション
+const canvas = document.getElementById("fireworks-canvas");
+const ctx = canvas.getContext("2d");
+let fireworks = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+window.addEventListener("resize", resizeCanvas);
+resizeCanvas();
+
+function launchFirework(x, y) {
+  const particles = [];
+  const colors = ["#ff3333", "#33ff99", "#33ccff", "#ffff33", "#ff99ff"];
+  for (let i = 0; i < 80; i++) {
+    const angle = (Math.PI * 2 * i) / 80;
+    const speed = Math.random() * 5 + 2;
+    particles.push({
+      x, y,
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed,
+      life: 100,
+      color: colors[Math.floor(Math.random() * colors.length)]
+    });
+  }
+  fireworks.push(particles);
+}
+
+function drawFireworks() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  fireworks.forEach((particles, i) => {
+    particles.forEach(p => {
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.05;
+      p.life--;
+    });
+    fireworks[i] = particles.filter(p => p.life > 0);
+  });
+  fireworks = fireworks.filter(f => f.length > 0);
+  requestAnimationFrame(drawFireworks);
+}
+drawFireworks();
+
+// 🎯 正解時に呼び出す関数
+function triggerFireworks() {
+  for (let i = 0; i < 5; i++) {
+    setTimeout(() => {
+      const x = Math.random() * window.innerWidth;
+      const y = Math.random() * window.innerHeight * 0.5;
+      launchFirework(x, y);
+    }, i * 400);
+  }
+}
+
+
+
+  // =========================
+  // フルスクリーン花火（canvas）
+  // - launchFullScreenFireworks() を正解時や結果画面で呼ぶ
+  // =========================
+  function resizeFWCanvas(){
+    fwCanvas.width = window.innerWidth;
+    fwCanvas.height = window.innerHeight;
+  }
+  window.addEventListener('resize', resizeFWCanvas);
+  resizeFWCanvas();
+
+  function launchFullScreenFireworks(big=false){
+    // small = 正解時, big = 結果時に多め
+    const count = big ? 120 : 40;
+    fwParticles = [];
+    for (let i=0;i<count;i++){
+      fwParticles.push({
+        x: window.innerWidth/2,
+        y: window.innerHeight * 0.3 + (Math.random()-0.5)*100,
+        vx: (Math.random()-0.5) * (big ? 8 : 6),
+        vy: (Math.random()-0.7) * (big ? -6 : -4),
+        life: 60 + Math.random()*40,
+        age: 0,
+        color: `hsl(${Math.random()*360}, 100%, 60%)`,
+        size: 3 + Math.random()*4
+      });
+    }
+    // animate
+    requestAnimationFrame(fwAnimate);
+  }
+
+  function fwAnimate(){
+    fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+    for (let i = fwParticles.length-1; i>=0; i--){
+      const p = fwParticles[i];
+      p.age++;
+      // gravity
+      p.vy += 0.12;
+      p.x += p.vx;
+      p.y += p.vy;
+      const alpha = Math.max(0, 1 - p.age / p.life);
+      fwCtx.globalAlpha = alpha;
+      fwCtx.fillStyle = p.color;
+      fwCtx.beginPath();
+      fwCtx.arc(p.x, p.y, p.size, 0, Math.PI*2);
+      fwCtx.fill();
+
+      // trailing sparkles
+      for (let s=0;s<1;s++){
+        fwCtx.globalAlpha = alpha * 0.6;
+        fwCtx.fillRect(p.x + (Math.random()-0.5)*6, p.y + (Math.random()-0.5)*6, 1.5, 1.5);
+      }
+
+      if (p.age >= p.life) fwParticles.splice(i,1);
+    }
+
+    if (fwParticles.length > 0){
+      requestAnimationFrame(fwAnimate);
+    } else {
+      // clear canvas after finish
+      fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+    }
+  }
+
+  // === 起動時の微調整（Fireworks canvas を手前にする） ===
+  fwCanvas.style.zIndex = 350;
+  fwCanvas.style.pointerEvents = 'none';
+  fwCanvas.id = 'fireworks-canvas';
+
+  </script>
+  <!-- 🎆 花火アニメーション描画用キャンバス -->
+<canvas id="fireworks-canvas"></canvas>
+
+</body>
+</html>
